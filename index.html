@@ -87,7 +87,7 @@ iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; marg
 iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 .cursor-sparkle { position: fixed; z-index: 9999; pointer-events: none; color: var(--cursor); line-height: 1; animation: cursor-sparkle-out .6s ease-out forwards; }
 .ambient-particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.ambient-particle { position: absolute; top: var(--particle-y); left: var(--particle-x); width: var(--particle-size); aspect-ratio: 1; border-radius: 50%; background: var(--particle-color); box-shadow: 0 0 7px var(--particle-color), 0 0 16px var(--particle-color); opacity: 0; animation: ambient-particle-float var(--particle-duration) var(--particle-delay) ease-in-out infinite; }
+.ambient-particle { position: absolute; top: var(--particle-y); left: var(--particle-x); width: var(--particle-size); aspect-ratio: 1; border-radius: 50%; background: var(--particle-color); opacity: 0; animation: ambient-particle-float var(--particle-duration) var(--particle-delay) ease-in-out infinite; }
 @keyframes ambient-particle-float {
   0%, 100% { opacity: 0; transform: translate3d(0,0,0); }
   15%, 85% { opacity: .55; }
