@@ -270,10 +270,10 @@ async function renderFlipbook(pdf,title){
       if(!host.isConnected)return;
       status.textContent='Preparing page '+pageNumber+' of '+pdfDocument.numPages+'…';
       const pdfPage=await pdfDocument.getPage(pageNumber),original=pdfPage.getViewport({scale:1});
-      const viewport=pdfPage.getViewport({scale:Math.min(1,460/original.width,640/original.height)});
+      const viewport=pdfPage.getViewport({scale:Math.min(3,920/original.width,1280/original.height)});
       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
       await pdfPage.render({canvasContext:context,viewport}).promise;
-      images.push(canvas.toDataURL('image/jpeg',.86));
+      images.push(canvas.toDataURL('image/jpeg',.95));
       pdfPage.cleanup();
     }
     canvas.width=0;canvas.height=0;
