@@ -34,7 +34,7 @@ button { cursor: pointer; padding: .4rem 0; }
 button:disabled { opacity: .4; cursor: default; }
 a:hover, button:enabled:hover, [aria-current="page"], [aria-pressed="true"], .action { text-decoration: underline; text-underline-offset: .25em; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.wrap { max-width: 1680px; margin: auto; padding: 0 var(--margin); }
+.wrap { position: relative; z-index: 1; max-width: 1680px; margin: auto; padding: 0 var(--margin); }
 header, footer, nav, .bar, .meta, .filters { display: flex; align-items: baseline; gap: var(--gap); }
 header, footer, .bar, .meta { justify-content: space-between; }
 header { padding: 1.5rem 0; }
@@ -86,6 +86,13 @@ textarea { min-height: 7rem; }
 iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; margin: 1.5rem 0; }
 iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 .cursor-sparkle { position: fixed; z-index: 9999; pointer-events: none; color: var(--cursor); line-height: 1; animation: cursor-sparkle-out .6s ease-out forwards; }
+.ambient-particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ambient-particle { position: absolute; top: var(--particle-y); left: var(--particle-x); width: var(--particle-size); aspect-ratio: 1; border-radius: 50%; background: var(--particle-color); box-shadow: 0 0 7px var(--particle-color), 0 0 16px var(--particle-color); opacity: 0; animation: ambient-particle-float var(--particle-duration) var(--particle-delay) ease-in-out infinite; }
+@keyframes ambient-particle-float {
+  0%, 100% { opacity: 0; transform: translate3d(0,0,0); }
+  15%, 85% { opacity: .55; }
+  50% { opacity: .8; transform: translate3d(var(--particle-drift),-32px,0); }
+}
 @keyframes cursor-sparkle-out {
   0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-12deg); }
   15% { opacity: 1; }
@@ -102,6 +109,7 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-nav a, .floating-nav a::before, .floating-nav a::after { transition: none; }
+  .ambient-particle { animation: none; }
   [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 html:not(.aos-enabled) [data-aos] { opacity: 1 !important; transform: none !important; }
@@ -178,6 +186,25 @@ if(!reducedMotion.matches&&window.matchMedia('(hover: hover) and (pointer: fine)
 }
 if(window.AOS){AOS.init({duration:500,once:true,offset:80,disable:()=>reducedMotion.matches});if(!reducedMotion.matches)document.documentElement.classList.add('aos-enabled')}
 if(window.Lenis)window.lenis=new window.Lenis({autoRaf:true,anchors:false});
+function initAmbientParticles(){
+  if(reducedMotion.matches)return;
+  const layer=document.createElement('div'),colors=['#001aff','#ff2bd6','#b7ff00'];
+  layer.className='ambient-particles';
+  layer.setAttribute('aria-hidden','true');
+  for(let i=0;i<20;i++){
+    const particle=document.createElement('span');
+    particle.className='ambient-particle';
+    particle.style.setProperty('--particle-x',Math.random()*100+'%');
+    particle.style.setProperty('--particle-y',Math.random()*100+'%');
+    particle.style.setProperty('--particle-size',2+Math.random()*3+'px');
+    particle.style.setProperty('--particle-duration',9+Math.random()*10+'s');
+    particle.style.setProperty('--particle-delay',-Math.random()*19+'s');
+    particle.style.setProperty('--particle-drift',(Math.random()*48-24)+'px');
+    particle.style.setProperty('--particle-color',colors[Math.floor(Math.random()*colors.length)]);
+    layer.append(particle);
+  }
+  document.body.prepend(layer);
+}
 function refreshAOS(){if(window.AOS)AOS.refreshHard()}
 function animateHero(){const hero=page.querySelector('.hero');if(hero&&window.Motion&&!reducedMotion.matches)window.Motion.animate(hero,{opacity:[0,1],y:[16,0]},{duration:.6,ease:'easeOut'})}
 function animatePageTitle(){const title=page.querySelector('.pageTitle');if(title&&window.gsap&&!reducedMotion.matches)window.gsap.fromTo(title,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:'power2.out'})}
@@ -232,7 +259,7 @@ if(x.kind==='Zines'){x.pdf=$('#pdf').files[0]?await readFile($('#pdf').files[0])
 if(original)next.items[next.items.findIndex(y=>y.id===id)]=x;else next.items.unshift(x);await save(next);await studio(x.id);$('#status').textContent='작업을 저장했어.'}catch(err){$('#status').textContent='저장 실패 · '+err.message}finally{button.disabled=false}};
 $('#settings').onsubmit=async e=>{e.preventDefault();try{await save({...draft,about:$('#bio').value,instagram:$('#handle').value.replace(/^@/,'')});$('#status').textContent='프로필을 저장했어.'}catch(err){$('#status').textContent=err.message}};
 $('#export').onclick=exportHTML}
-window.addEventListener('DOMContentLoaded',()=>{template=document.documentElement.cloneNode(true);if(local)$('#owner').innerHTML='<a href="#Studio">Owner studio</a>';route();window.addEventListener('hashchange',route)});
+window.addEventListener('DOMContentLoaded',()=>{template=document.documentElement.cloneNode(true);if(local)$('#owner').innerHTML='<a href="#Studio">Owner studio</a>';initAmbientParticles();route();window.addEventListener('hashchange',route)});
 </script>
 <!-- Sample PDF for the browser's native viewer. -->
 
