@@ -17,7 +17,6 @@
   --cursor: #001aff;
   --font: Helvetica, "Helvetica Neue", Arial, sans-serif;
   --base: 16px;
-  --display: clamp(4.5rem, 8.6vw, 9.5rem);
   --heading: clamp(2.4rem, 4.2vw, 4.8rem);
   --body: 1.06rem;
   --small: 0.84rem;
@@ -27,7 +26,7 @@
 * { box-sizing: border-box; }
 html { font-size: var(--base); }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.48 var(--font); }
-button, input, select, textarea { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 button, .action, nav a { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 button { cursor: pointer; padding: .4rem 0; }
@@ -35,8 +34,8 @@ button:disabled { opacity: .4; cursor: default; }
 a:hover, button:enabled:hover, [aria-current="page"], [aria-pressed="true"], .action { text-decoration: underline; text-underline-offset: .25em; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .wrap { position: relative; z-index: 1; max-width: 1680px; margin: auto; padding: 0 var(--margin); }
-header, footer, nav, .bar, .meta, .filters { display: flex; align-items: baseline; gap: var(--gap); }
-header, footer, .bar, .meta { justify-content: space-between; }
+header, footer, nav, .meta, .filters { display: flex; align-items: baseline; gap: var(--gap); }
+header, footer, .meta { justify-content: space-between; }
 header { padding: 1.5rem 0; }
 .brand { font-size: 2.2rem; font-weight: 700; line-height: 1; letter-spacing: -.085em; }
 nav, .filters, footer { flex-wrap: wrap; }
@@ -54,35 +53,23 @@ nav a { font-size: .95rem; padding: .25rem 0; }
 .floating-nav a[aria-current="page"]::after { transform: scaleX(0); }
 .floating-nav--scattered a { grid-column: var(--nav-column-wide); grid-row: var(--nav-row); justify-self: center; white-space: nowrap; }
 main { min-height: 65vh; }
-.hero { display: grid; grid-template-columns: 1fr 1.12fr; gap: var(--gap); margin: clamp(2.5rem,6vw,6rem) 0; align-items: stretch; }
-.lead { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
-.kicker, .meta, .count, footer { font-size: var(--small); color: var(--muted); }
-h1, h2, h3, p { margin: 0; }
-.lead h1 { font-size: var(--display); font-weight: 500; line-height: .91; letter-spacing: -.075em; margin: 1.5rem 0; overflow-wrap: anywhere; }
-.lead p { max-width: 30rem; font-size: var(--body); }
-.lead .action { margin-top: 1.5rem; }
-.plate { display: grid; }
+.kicker, .meta, footer { font-size: var(--small); color: var(--muted); }
+h1, h3, p { margin: 0; }
 .art { position: relative; width: 100%; aspect-ratio: 1.8; background: var(--editorial); overflow: hidden; }
 .art.work { background: var(--work); }
 .art.zines { background: var(--zine); }
-.plate .art { aspect-ratio: 1.55; height: 100%; }
 .art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
-.bar { margin: 0 0 1.25rem; }
-.bar h2, .pageTitle { font-size: var(--heading); font-weight: 500; line-height: 1.02; letter-spacing: -.065em; }
+.pageTitle { font-size: var(--heading); font-weight: 500; line-height: 1.02; letter-spacing: -.065em; }
 .pageTitle { margin: 3rem 0 1.5rem; }
 .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
 .meta { margin: .7rem 0 .1rem; }
 .card h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; }
 .filters { margin: 1rem 0; }
-article, .panel { width: min(100%, 48rem); margin: 2rem auto; }
+article { width: min(100%, 48rem); margin: 2rem auto; }
 article > * + * { margin-top: 1.25rem; }
 article img { display: block; max-width: 100%; }
 .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font-size: var(--body); }
 footer { margin-top: 5rem; padding: 1.25rem 0; }
-label { display: grid; gap: .3rem; margin: .8rem 0; }
-input, textarea, select { width: 100%; border: 1px solid #aaa; background: var(--paper); padding: .6rem; }
-textarea { min-height: 7rem; }
-.panel button, #export { text-decoration: underline; text-underline-offset: .25em; }
 iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; margin: 1.5rem 0; }
 iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 .flipbook-shell { width: 100%; margin: 1.5rem auto; }
@@ -109,8 +96,6 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
   header { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .floating-nav--scattered { grid-template-columns: repeat(3,minmax(0,1fr)); min-height: clamp(20rem,50vh,28rem); }
   .floating-nav--scattered a { grid-column: var(--nav-column-narrow); }
-  .hero { grid-template-columns: 1fr; margin: 2.5rem 0 3rem; }
-  .plate .art { aspect-ratio: 1.8; }
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .card h3 { font-size: 1.22rem; }
 }
@@ -121,14 +106,13 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 }
 html:not(.aos-enabled) [data-aos] { opacity: 1 !important; transform: none !important; }
 </style></head>
-<body><div class="wrap mx-auto px-4 sm:px-6 lg:px-8"><header class="flex items-baseline justify-between"><a class="brand animate__animated animate__fadeIn" href="#Home" aria-label="hannahpark home">hannahpark</a></header><main id="main" class="min-h-[65vh]"><nav class="floating-nav" aria-label="Main navigation"></nav><div id="page-content" class="page"></div></main><footer class="flex flex-wrap items-baseline justify-between"><span>© Hannah Park · hnhprc</span><a href="https://app.pagescms.org/" target="_blank" rel="noopener">Edit site</a><a href="#Home">Back to home</a></footer></div>
+<body><div class="wrap mx-auto px-4 sm:px-6 lg:px-8"><header class="flex items-baseline justify-between"><a class="brand animate__animated animate__fadeIn" href="#Home" aria-label="hannahpark home">hannahpark</a></header><main class="min-h-[65vh]"><nav class="floating-nav" aria-label="Main navigation"></nav><div id="page-content"></div></main><footer class="flex flex-wrap items-baseline justify-between"><span>© Hannah Park · hnhprc</span><a href="#Home">Back to home</a></footer></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), page=$('#page-content'), main=$('#main'), reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const $=s=>document.querySelector(s), page=$('#page-content'), reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if(!reducedMotion.matches&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
   let lastBurst=0;
   window.addEventListener('pointermove',event=>{
@@ -172,7 +156,6 @@ function initAmbientParticles(){
   document.body.prepend(layer);
 }
 function refreshAOS(){if(window.AOS)AOS.refreshHard()}
-function animateHero(){const hero=page.querySelector('.hero');if(hero&&window.Motion&&!reducedMotion.matches)window.Motion.animate(hero,{opacity:[0,1],y:[16,0]},{duration:.6,ease:'easeOut'})}
 function animatePageTitle(){const title=page.querySelector('.pageTitle');if(title&&window.gsap&&!reducedMotion.matches)window.gsap.fromTo(title,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:'power2.out'})}
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
 function shuffled(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
@@ -182,18 +165,16 @@ const compactNavigationOrder=['Home','Work','Editorials','Zines','Visuals','Abou
 let site;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const publicItems=()=>site.items.filter(i=>i.published);
-const imageSrc = src => src;
 const itemLink=i=>'#'+i.kind+'/'+encodeURIComponent(i.id);
 /* LAYOUT · 단색 면, 카드, 홈, 글 상세 화면 */
 function art(item) {
   const section = item.kind.toLowerCase();
   const src = item.images?.[0];
-  const photo = src ? '<img alt="" src="' + esc(imageSrc(src)) + '">' : '';
+  const photo = src ? '<img alt="" src="' + esc(src) + '">' : '';
   return '<div class="art ' + esc(section) + '">' + photo + '</div>';
 }
 function card(i){return '<a class="card block transition-shadow duration-200 hover:shadow-lg focus-visible:outline-offset-4" data-aos="fade-up" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(sectionLabel(i.kind))+' / '+esc(i.topic)+'</span></div><h3>'+esc(i.title)+'</h3></a>'}
 const cards=items=>'<div class="grid gap-4 sm:gap-6 lg:gap-8">'+items.map(card).join('')+'</div>';
-function home(){return ''}
 function listing(kind,topic='All'){const items=publicItems().filter(i=>i.kind===kind), topics=['All',...new Set(items.map(i=>i.topic).filter(Boolean))];page.innerHTML='<h1 class="pageTitle">'+sectionLabel(kind)+'</h1><div class="filters"></div>'+cards(items.filter(i=>topic==='All'||i.topic===topic))+(items.length?'':'<p>No entries yet.</p>');for(const t of topics){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(t===topic));b.onclick=()=>listing(kind,t);$('.filters').append(b)}}
 const libraryPromises=new Map();
 function loadLibrary(src,globalName){
@@ -215,8 +196,6 @@ async function renderPdfPages(pdf,title){
   host.tabIndex=0;
   host.setAttribute('role','group');
   host.setAttribute('aria-label','Zine pages. Scroll horizontally to browse.');
-  previous.textContent='Previous';
-  next.textContent='Next';
   let pdfDocument;
   try{
     const pdfjs=await loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
@@ -282,13 +261,13 @@ async function renderPdfPages(pdf,title){
 }
 function detail(i){
   const pdf=i.pdf;
-  page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
+  page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(src)+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
   if(i.kind==='Zines'&&pdf)renderPdfPages(pdf,i.title);
 }
 function route(){let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind))kind='Home';
 const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;nav.classList.toggle('floating-nav--scattered',isHome);nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});page.innerHTML='';
 const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
-if(item)detail(item);else if(kind==='Home')page.innerHTML=home();else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else listing(kind);refreshAOS();animateHero();animatePageTitle();if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0)}
+if(item)detail(item);else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else if(kind!=='Home')listing(kind);refreshAOS();animatePageTitle();if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0)}
 async function loadSite(){
   try{
     const response=await fetch('./content/site.json');
