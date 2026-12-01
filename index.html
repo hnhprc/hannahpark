@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hannah·parkfolio</title>
+<title>hannah parkfolio</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
@@ -178,7 +178,7 @@ function animateRoute(nav){
 }
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
 function shuffled(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
-const sectionLabel=kind=>kind==='Editorials'?'Notes':kind;
+const sectionLabel=kind=>kind==='Editorials'?'Notes':kind==='Work'?'Works':kind;
 const navigationOrder=shuffled(sections), navigationRows=shuffled(sections.map((_,i)=>i+1));
 const aboutSectionItems=[['Contacts','about-contacts'],['Socials','about-socials'],['Bio','about-bio']];
 function aboutSectionsMarkup(){
