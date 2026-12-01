@@ -72,6 +72,9 @@ h1, h3, p { margin: 0; }
 .card h3 { transition: color .25s ease; }
 .card:hover h3, .card:focus-visible h3 { color: var(--cursor); }
 .filters { margin: 1rem 0; }
+.about-sections { display: grid; gap: 1.5rem; }
+.about-section { padding-top: 1.25rem; border-top: 1px solid #d6d6d6; }
+.about-section h2 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; }
 article { width: min(100%, 48rem); margin: 2rem auto; }
 article > * + * { margin-top: 1.25rem; }
 article img { display: block; max-width: 100%; }
@@ -288,7 +291,7 @@ function route(){
   page.innerHTML='';
   const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
   if(item)detail(item);
-  else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';
+  else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><div class="about-sections"><section class="about-section" aria-labelledby="about-contacts"><h2 id="about-contacts">Contacts</h2></section><section class="about-section" aria-labelledby="about-socials"><h2 id="about-socials">Socials</h2></section><section class="about-section" aria-labelledby="about-bio"><h2 id="about-bio">Bio</h2></section></div></article>';
   else if(kind==='Visuals'){
     let u=site.instagram.replace(/^@/,'');
     page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>');
