@@ -58,12 +58,18 @@ h1, h3, p { margin: 0; }
 .art { position: relative; width: 100%; aspect-ratio: 1.8; background: var(--editorial); overflow: hidden; }
 .art.work { background: var(--work); }
 .art.zines { background: var(--zine); }
-.art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.art img { position: absolute; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) {
+  .card:hover .art img { transform: scale(1.045); }
+}
+.card:focus-visible .art img { transform: scale(1.045); }
 .pageTitle { font-size: var(--heading); font-weight: 500; line-height: 1.02; letter-spacing: -.065em; }
 .pageTitle { margin: 3rem 0 1.5rem; }
 .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
 .meta { margin: .7rem 0 .1rem; }
 .card h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; }
+.card h3 { transition: color .25s ease; }
+.card:hover h3, .card:focus-visible h3 { color: var(--cursor); }
 .filters { margin: 1rem 0; }
 article { width: min(100%, 48rem); margin: 2rem auto; }
 article > * + * { margin-top: 1.25rem; }
@@ -101,6 +107,9 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-nav a, .floating-nav a::before, .floating-nav a::after { transition: none; }
+  .art img { transition: none; }
+  .card:hover .art img, .card:focus-visible .art img { transform: none; }
+  .card h3 { transition: none; }
   .ambient-particle { animation: none; }
   [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
@@ -156,7 +165,11 @@ function initAmbientParticles(){
   document.body.prepend(layer);
 }
 function refreshAOS(){if(window.AOS)AOS.refreshHard()}
-function animatePageTitle(){const title=page.querySelector('.pageTitle');if(title&&window.gsap&&!reducedMotion.matches)window.gsap.fromTo(title,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:'power2.out'})}
+function animateRoute(nav){
+  if(!window.gsap||reducedMotion.matches)return;
+  window.gsap.fromTo(nav.querySelectorAll('a'),{autoAlpha:0,y:8},{autoAlpha:1,y:0,duration:.32,stagger:.04,ease:'power2.out',overwrite:'auto'});
+  window.gsap.fromTo(page,{autoAlpha:0,y:10},{autoAlpha:1,y:0,duration:.35,delay:.08,ease:'power2.out',overwrite:'auto'});
+}
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
 function shuffled(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
 const sectionLabel=kind=>kind==='Editorials'?'Notes':kind;
@@ -173,7 +186,7 @@ function art(item) {
   const photo = src ? '<img alt="" src="' + esc(src) + '">' : '';
   return '<div class="art ' + esc(section) + '">' + photo + '</div>';
 }
-function card(i){return '<a class="card block transition-shadow duration-200 hover:shadow-lg focus-visible:outline-offset-4" data-aos="fade-up" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(sectionLabel(i.kind))+' / '+esc(i.topic)+'</span></div><h3>'+esc(i.title)+'</h3></a>'}
+function card(i,index=0){return '<a class="card block transition-shadow duration-200 hover:shadow-lg focus-visible:outline-offset-4" data-aos="fade-up" data-aos-delay="'+(index%3*80)+'" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(sectionLabel(i.kind))+' / '+esc(i.topic)+'</span></div><h3>'+esc(i.title)+'</h3></a>'}
 const cards=items=>'<div class="grid gap-4 sm:gap-6 lg:gap-8">'+items.map(card).join('')+'</div>';
 function listing(kind,topic='All'){const items=publicItems().filter(i=>i.kind===kind), topics=['All',...new Set(items.map(i=>i.topic).filter(Boolean))];page.innerHTML='<h1 class="pageTitle">'+sectionLabel(kind)+'</h1><div class="filters"></div>'+cards(items.filter(i=>topic==='All'||i.topic===topic))+(items.length?'':'<p>No entries yet.</p>');for(const t of topics){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(t===topic));b.onclick=()=>listing(kind,t);$('.filters').append(b)}}
 const libraryPromises=new Map();
@@ -264,10 +277,25 @@ function detail(i){
   page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(src)+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
   if(i.kind==='Zines'&&pdf)renderPdfPages(pdf,i.title);
 }
-function route(){let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind))kind='Home';
-const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;nav.classList.toggle('floating-nav--scattered',isHome);nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});page.innerHTML='';
-const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
-if(item)detail(item);else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else if(kind!=='Home')listing(kind);refreshAOS();animatePageTitle();if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0)}
+function route(){
+  let [kind,id]=location.hash.slice(1).split('/');
+  if(!sections.includes(kind))kind='Home';
+  const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;
+  nav.classList.toggle('floating-nav--scattered',isHome);
+  nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');
+  nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
+  page.innerHTML='';
+  const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
+  if(item)detail(item);
+  else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';
+  else if(kind==='Visuals'){
+    let u=site.instagram.replace(/^@/,'');
+    page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>');
+  }else if(kind!=='Home')listing(kind);
+  refreshAOS();
+  animateRoute(nav);
+  if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0);
+}
 async function loadSite(){
   try{
     const response=await fetch('./content/site.json');
