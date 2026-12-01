@@ -167,20 +167,7 @@ function art(item) {
 }
 function card(i){return '<a class="card block transition-shadow duration-200 hover:shadow-lg focus-visible:outline-offset-4" data-aos="fade-up" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(i.kind)+' / '+esc(i.topic)+'</span><span>↗</span></div><h3>'+esc(i.title)+'</h3></a>'}
 const cards=items=>'<div class="grid gap-4 sm:gap-6 lg:gap-8">'+items.map(card).join('')+'</div>';
-function home(){const items=publicItems(), f=items.find(i=>i.kind==='Editorials');
-if(!f)return '<h1 class="pageTitle">hnhprc archive</h1>'+cards(items);
-return `<section class="hero">
-  <div class="lead">
-    <span class="kicker">Featured editorial / ${esc(f.topic)}</span>
-    <h1>${esc(f.title)}</h1>
-    <p>${esc(f.summary)}</p>
-    <a class="action" href="${itemLink(f)}">Read editorial ↗</a>
-  </div>
-  <a class="plate" href="${itemLink(f)}" aria-label="Read ${esc(f.title)}">${art(f)}</a>
-</section>
-<div class="bar"><h2>Archive index</h2><span class="count">${items.length} entries</span></div>
-${cards(items)}`;
-}
+function home(){return ''}
 function listing(kind,topic='All'){const items=publicItems().filter(i=>i.kind===kind), topics=['All',...new Set(items.map(i=>i.topic).filter(Boolean))];page.innerHTML='<h1 class="pageTitle">'+kind+'</h1><div class="filters"></div>'+cards(items.filter(i=>topic==='All'||i.topic===topic))+(items.length?'':'<p>No entries yet.</p>');for(const t of topics){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(t===topic));b.onclick=()=>listing(kind,t);$('.filters').append(b)}}
 function detail(i){page.innerHTML='<article><a class="action" href="#'+i.kind+'">← '+i.kind+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length && i.kind!=='Zines' ? art(i) : '')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div><div id="reader"></div></article>';if(i.kind==='Zines'&&i.pdf)reader(i.pdf)}
 function route(){epoch++;let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind)&&!(kind==='Studio'&&local))kind='Home';
