@@ -258,8 +258,8 @@ async function renderPdfPages(pdf,title){
   host.tabIndex=0;
   host.setAttribute('role','group');
   host.setAttribute('aria-label','Zine pages. Scroll horizontally to browse.');
-  previous.textContent='Previous page';
-  next.textContent='Next page';
+  previous.textContent='Previous';
+  next.textContent='Next';
   let pdfDocument;
   try{
     const pdfjs=await loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
