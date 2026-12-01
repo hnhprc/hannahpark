@@ -86,7 +86,10 @@ textarea { min-height: 7rem; }
 iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; margin: 1.5rem 0; }
 iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 .flipbook-shell { width: 100%; margin: 1.5rem auto; }
-#book-view { display: flex; justify-content: center; width: 100%; }
+#book-view { position: relative; display: flex; gap: 1rem; width: 100%; overflow-x: auto; padding: .25rem .25rem .8rem; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.pdf-page { display: flex; flex: 0 0 min(88%, 540px); justify-content: center; scroll-snap-align: center; }
+.pdf-page img { display: block; width: 100%; height: auto; max-height: min(72vh, 720px); object-fit: contain; }
+#book-view .pdf-preview { flex: 0 0 100%; }
 .book-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 1rem; }
 .book-controls button { text-decoration: underline; text-underline-offset: .25em; }
 .cursor-sparkle { position: fixed; z-index: 9999; pointer-events: none; color: var(--cursor); line-height: 1; animation: cursor-sparkle-out .6s ease-out forwards; }
@@ -250,14 +253,16 @@ function loadLibrary(src,globalName){
   }
   return libraryPromises.get(src);
 }
-async function renderFlipbook(pdf,title){
+async function renderPdfPages(pdf,title){
   const host=$('#book-view'),status=$('#book-status'),counter=$('#book-page-count'),previous=$('#book-previous'),next=$('#book-next');
+  host.tabIndex=0;
+  host.setAttribute('role','group');
+  host.setAttribute('aria-label','Zine pages. Scroll horizontally to browse.');
+  previous.textContent='Previous page';
+  next.textContent='Next page';
   let pdfDocument;
   try{
-    const [pdfjs]=await Promise.all([
-      loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib'),
-      loadLibrary('https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js','St')
-    ]);
+    const pdfjs=await loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
     if(!host.isConnected)return;
     pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const source=/^data:application\/pdf;base64,/i.test(pdf)
@@ -280,23 +285,38 @@ async function renderFlipbook(pdf,title){
     const loadedDocument=pdfDocument;pdfDocument=null;await loadedDocument.destroy();
     if(!host.isConnected)return;
     if(!images.length)throw new Error('The PDF contains no pages.');
-    const book=new window.St.PageFlip(host,{width:460,height:640,size:'stretch',minWidth:280,maxWidth:460,minHeight:390,maxHeight:640,maxShadowOpacity:.25,flippingTime:reducedMotion.matches?1:800,showCover:true,mobileScrollSupport:true});
-    const updatePage=index=>{
-      const page=Math.min(index+1,images.length);
-      counter.textContent='Page '+page+' of '+images.length;
-      previous.disabled=index<=0;
-      const lastPageIndex=book.getOrientation()==='landscape'&&images.length>2?images.length-2:images.length-1;
-      next.disabled=index>=lastPageIndex;
+    const pages=images.map((src,index)=>{
+      const slide=document.createElement('div'),image=document.createElement('img');
+      slide.className='pdf-page';
+      image.src=src;
+      image.alt=title+' — page '+(index+1)+' of '+images.length;
+      image.decoding='async';
+      slide.append(image);
+      host.append(slide);
+      return slide;
+    });
+    let currentPage=0;
+    const updateControls=()=>{
+      const center=host.getBoundingClientRect().left+host.clientWidth/2;
+      let closestDistance=Infinity;
+      pages.forEach((page,index)=>{
+        const bounds=page.getBoundingClientRect(),distance=Math.abs(bounds.left+bounds.width/2-center);
+        if(distance<closestDistance){closestDistance=distance;currentPage=index}
+      });
+      counter.textContent='Page '+(currentPage+1)+' of '+pages.length;
+      previous.disabled=currentPage===0;
+      next.disabled=currentPage===pages.length-1;
     };
-    book.on('init',()=>{status.textContent='Drag or click a page to turn it.';updatePage(book.getCurrentPageIndex())});
-    book.on('flip',event=>updatePage(event.data));
-    previous.onclick=()=>book.flipPrev();
-    next.onclick=()=>book.flipNext();
-    book.loadFromImages(images);
+    const scrollToPage=index=>pages[index].scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'nearest',inline:'center'});
+    host.addEventListener('scroll',()=>requestAnimationFrame(updateControls),{passive:true});
+    previous.onclick=()=>scrollToPage(Math.max(0,currentPage-1));
+    next.onclick=()=>scrollToPage(Math.min(pages.length-1,currentPage+1));
+    status.textContent='Scroll horizontally or use Previous and Next to browse.';
+    updateControls();
   }catch(error){
-    console.error('Could not create the zine flipbook:',error);
+    console.error('Could not render the zine pages:',error);
     if(host.isConnected){
-      status.textContent='The flipbook could not load. Showing the regular PDF preview instead.';
+      status.textContent='The PDF pages could not load. Showing the regular PDF preview instead.';
       host.innerHTML='<iframe class="pdf-preview" title="PDF preview: '+esc(title)+'" src="'+esc(pdf)+'"></iframe>';
     }
   }finally{
@@ -306,7 +326,7 @@ async function renderFlipbook(pdf,title){
 function detail(i){
   const pdf=i.pdf==='sample'?$('#samplePdf').textContent:i.pdf;
   page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
-  if(i.kind==='Zines'&&pdf)renderFlipbook(pdf,i.title);
+  if(i.kind==='Zines'&&pdf)renderPdfPages(pdf,i.title);
 }
 function route(){let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind)&&!(kind==='Studio'&&local))kind='Home';
 const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;nav.classList.toggle('floating-nav--scattered',isHome);nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});page.innerHTML='';
