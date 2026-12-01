@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hnhprc · Personal archive</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
 <style>
 /* DESIGN SETTINGS · 색상, 서체, 크기, 여백 */
 :root {
@@ -36,6 +40,8 @@ header { padding: 1.5rem 0; }
 .brand { font-size: 2.2rem; font-weight: 700; line-height: 1; letter-spacing: -.085em; }
 nav, .filters, .controls, footer { flex-wrap: wrap; }
 nav a { font-size: .95rem; padding: .25rem 0; }
+.floating-nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-auto-rows: 2.5rem; align-items: center; padding: 1rem 0 2rem; }
+.floating-nav a { justify-self: center; white-space: nowrap; transform: translateY(var(--nav-y)); }
 main { min-height: 65vh; }
 .hero { display: grid; grid-template-columns: 1fr 1.12fr; gap: var(--gap); margin: clamp(2.5rem,6vw,6rem) 0; align-items: stretch; }
 .lead { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
@@ -74,15 +80,19 @@ textarea { min-height: 7rem; }
 iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; margin: 1.5rem 0; }
 @media (max-width: 720px) {
   header { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  nav { column-gap: 1rem; row-gap: .3rem; }
+  .floating-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .hero { grid-template-columns: 1fr; margin: 2.5rem 0 3rem; }
   .plate .art { aspect-ratio: 1.8; }
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .card h3 { font-size: 1.22rem; }
 }
-@media (prefers-reduced-motion: reduce) { .turn { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .turn { animation: none; }
+  [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+html:not(.aos-enabled) [data-aos] { opacity: 1 !important; transform: none !important; }
 </style></head>
-<body><div class="wrap"><header><a class="brand" href="#Home" aria-label="hnhprc home">hnhprc</a><nav aria-label="Main navigation"></nav></header><main id="main" class="page"></main><footer><span>© Hannah Park · hnhprc</span><span id="owner"></span><a href="#Home">Back to home ↗</a></footer></div>
+<body><div class="wrap mx-auto px-4 sm:px-6 lg:px-8"><header class="flex items-baseline justify-between"><a class="brand animate__animated animate__fadeIn" href="#Home" aria-label="hnhprc home">hnhprc</a></header><main id="main" class="min-h-[65vh]"><nav class="floating-nav" aria-label="Main navigation"></nav><div id="page-content" class="page"></div></main><footer class="flex flex-wrap items-baseline justify-between"><span>© Hannah Park · hnhprc</span><span id="owner"></span><a href="#Home">Back to home ↗</a></footer></div>
 <!-- SITE CONTENT | 공개 글, 소개, Instagram 사용자 이름. 날짜는 YYYY-MM-DD. -->
 <script type="application/json" id="content">{
   "about": "Hannah Park의 개인 아카이브. 도시에서 발견한 글자와 장면을 모아 글을 쓰고, 사진과 지면으로 다시 엮습니다.",
@@ -124,11 +134,22 @@ iframe { display: block; width: min(100%, 560px); height: 590px; border: 0; marg
     }
   ]
 }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), main=$('#main');
+const $=s=>document.querySelector(s), page=$('#page-content'), reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+if(window.AOS){AOS.init({duration:500,once:true,offset:80,disable:()=>reducedMotion.matches});if(!reducedMotion.matches)document.documentElement.classList.add('aos-enabled')}
+if(window.Lenis)window.lenis=new window.Lenis({autoRaf:true,anchors:false});
+function refreshAOS(){if(window.AOS)AOS.refreshHard()}
+function animateHero(){const hero=page.querySelector('.hero');if(hero&&window.Motion&&!reducedMotion.matches)window.Motion.animate(hero,{opacity:[0,1],y:[16,0]},{duration:.6,ease:'easeOut'})}
+function animatePageTitle(){const title=page.querySelector('.pageTitle');if(title&&window.gsap&&!reducedMotion.matches)window.gsap.fromTo(title,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:'power2.out'})}
 let template;
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
+const navigationOrder=[...sections];
+for(let i=navigationOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[navigationOrder[i],navigationOrder[j]]=[navigationOrder[j],navigationOrder[i]]}
 const local=['file:'].includes(location.protocol)||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let site=JSON.parse($('#content').textContent), draft, db, epoch=0;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,8 +163,8 @@ function art(item) {
   const photo = src ? '<img alt="" src="' + esc(imageSrc(src)) + '">' : '';
   return '<div class="art ' + esc(section) + '">' + photo + '</div>';
 }
-function card(i){return '<a class="card" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(i.kind)+' / '+esc(i.topic)+'</span><span>↗</span></div><h3>'+esc(i.title)+'</h3></a>'}
-const cards=items=>'<div class="grid">'+items.map(card).join('')+'</div>';
+function card(i){return '<a class="card block transition-shadow duration-200 hover:shadow-lg focus-visible:outline-offset-4" data-aos="fade-up" href="'+itemLink(i)+'">'+art(i)+'<div class="meta"><span class="tag">'+esc(i.kind)+' / '+esc(i.topic)+'</span><span>↗</span></div><h3>'+esc(i.title)+'</h3></a>'}
+const cards=items=>'<div class="grid gap-4 sm:gap-6 lg:gap-8">'+items.map(card).join('')+'</div>';
 function home(){const items=publicItems(), f=items.find(i=>i.kind==='Editorials');
 if(!f)return '<h1 class="pageTitle">hnhprc archive</h1>'+cards(items);
 return `<section class="hero">
@@ -158,13 +179,13 @@ return `<section class="hero">
 <div class="bar"><h2>Archive index</h2><span class="count">${items.length} entries</span></div>
 ${cards(items)}`;
 }
-function listing(kind,topic='All'){const items=publicItems().filter(i=>i.kind===kind), topics=['All',...new Set(items.map(i=>i.topic).filter(Boolean))];main.innerHTML='<h1 class="pageTitle">'+kind+'</h1><div class="filters"></div>'+cards(items.filter(i=>topic==='All'||i.topic===topic))+(items.length?'':'<p>No entries yet.</p>');for(const t of topics){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(t===topic));b.onclick=()=>listing(kind,t);$('.filters').append(b)}}
-function detail(i){main.innerHTML='<article><a class="action" href="#'+i.kind+'">← '+i.kind+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length && i.kind!=='Zines' ? art(i) : '')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div><div id="reader"></div></article>';if(i.kind==='Zines'&&i.pdf)reader(i.pdf)}
+function listing(kind,topic='All'){const items=publicItems().filter(i=>i.kind===kind), topics=['All',...new Set(items.map(i=>i.topic).filter(Boolean))];page.innerHTML='<h1 class="pageTitle">'+kind+'</h1><div class="filters"></div>'+cards(items.filter(i=>topic==='All'||i.topic===topic))+(items.length?'':'<p>No entries yet.</p>');for(const t of topics){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',String(t===topic));b.onclick=()=>listing(kind,t);$('.filters').append(b)}}
+function detail(i){page.innerHTML='<article><a class="action" href="#'+i.kind+'">← '+i.kind+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length && i.kind!=='Zines' ? art(i) : '')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div><div id="reader"></div></article>';if(i.kind==='Zines'&&i.pdf)reader(i.pdf)}
 function route(){epoch++;let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind)&&!(kind==='Studio'&&local))kind='Home';
-$('nav').innerHTML=sections.map(k=>'<a href="#'+k+'" '+(kind===k?'aria-current="page"':'')+'>'+k+'</a>').join('');main.innerHTML='';
+const nav=$('.floating-nav');if(!nav.childElementCount)nav.innerHTML=navigationOrder.map((k,index)=>'<a href="#'+k+'" style="order:'+index+';--nav-y:'+((Math.random()-.5)*.8).toFixed(2)+'rem">'+k+'</a>').join('');nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});page.innerHTML='';
 if(kind==='Studio'){studio();return}
 const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
-if(item)detail(item);else if(kind==='Home')main.innerHTML=home();else if(kind==='About')main.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');main.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+' ↗</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else listing(kind);scrollTo(0,0)}
+if(item)detail(item);else if(kind==='Home')page.innerHTML=home();else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+' ↗</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else listing(kind);refreshAOS();animateHero();animatePageTitle();if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0)}
 let engine;
 function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function moduleURL(id){const stream=new Blob([bytes(document.getElementById(id).textContent)]).stream().pipeThrough(new DecompressionStream('gzip'));return URL.createObjectURL(new Blob([await new Response(stream).arrayBuffer()],{type:'text/javascript'}))}
@@ -184,7 +205,7 @@ async function studio(id){
 try{await loadDraft()}catch{main.textContent='초안을 저장하려면 브라우저에서 로컬 저장소를 허용해 주세요.';return}
 if(location.hash!=='#Studio')return;
 const original=draft.items.find(i=>i.id===id),i=original||{kind:'Editorials',title:'',body:'',summary:'',topic:'',date:new Date().toISOString().slice(0,10),images:[],published:false};
-main.innerHTML='<h1 class="pageTitle">Owner studio</h1><p>초안은 이 브라우저에 저장돼. 공개할 항목을 체크하고 저장한 뒤 HTML을 내보내면 돼.</p><div class="panel"><label>편집할 작업<select id="pick"><option value="">새 작업</option></select></label></div><form class="panel" id="edit"><label>섹션<select id="kind"><option>Editorials</option><option>Work</option><option>Zines</option></select></label><label>제목<input id="title" required></label><label>주제<input id="topic"></label><label>날짜<input id="date" type="date"></label><label>짧은 소개<textarea id="summary"></textarea></label><label>본문<textarea id="body"></textarea></label><label>사진 추가 (여러 장 선택 가능)<input id="photos" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><div id="existing"></div><label id="pdfLabel">Zine PDF<input id="pdf" type="file" accept="application/pdf"></label><label><span><input id="published" type="checkbox" style="width:auto"> 공개본에 포함</span></label><button>작업 저장</button></form><form class="panel" id="settings"><label>About 소개<textarea id="bio"></textarea></label><label>Instagram 사용자 이름<input id="handle" pattern="@?[A-Za-z0-9._]{1,30}"></label><button>프로필 저장</button></form><button id="export">저장한 공개본 내보내기 ↓</button><p id="status" role="status"></p>';
+page.innerHTML='<h1 class="pageTitle">Owner studio</h1><p>초안은 이 브라우저에 저장돼. 공개할 항목을 체크하고 저장한 뒤 HTML을 내보내면 돼.</p><div class="panel"><label>편집할 작업<select id="pick"><option value="">새 작업</option></select></label></div><form class="panel" id="edit"><label>섹션<select id="kind"><option>Editorials</option><option>Work</option><option>Zines</option></select></label><label>제목<input id="title" required></label><label>주제<input id="topic"></label><label>날짜<input id="date" type="date"></label><label>짧은 소개<textarea id="summary"></textarea></label><label>본문<textarea id="body"></textarea></label><label>사진 추가 (여러 장 선택 가능)<input id="photos" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><div id="existing"></div><label id="pdfLabel">Zine PDF<input id="pdf" type="file" accept="application/pdf"></label><label><span><input id="published" type="checkbox" style="width:auto"> 공개본에 포함</span></label><button>작업 저장</button></form><form class="panel" id="settings"><label>About 소개<textarea id="bio"></textarea></label><label>Instagram 사용자 이름<input id="handle" pattern="@?[A-Za-z0-9._]{1,30}"></label><button>프로필 저장</button></form><button id="export">저장한 공개본 내보내기 ↓</button><p id="status" role="status"></p>';
 for(const x of draft.items)$('#pick').add(new Option((x.published?'공개 · ':'초안 · ')+x.title,x.id));$('#pick').value=id||'';$('#pick').onchange=e=>studio(e.target.value);
 for(const k of ['kind','title','topic','date','summary','body'])document.getElementById(k).value=i[k]||'';
 $('#published').checked=i.published;$('#bio').value=draft.about;$('#handle').value=draft.instagram;
