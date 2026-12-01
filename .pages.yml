@@ -1,0 +1,80 @@
+media:
+  - name: images
+    label: Images
+    input: uploads/images
+    output: /hannahpark/uploads/images
+    extensions: [jpg, jpeg, png, webp, gif]
+    rename: safe
+  - name: pdfs
+    label: Zine PDFs
+    input: uploads/pdfs
+    output: /hannahpark/uploads/pdfs
+    extensions: [pdf]
+    rename: safe
+
+content:
+  - name: site-content
+    label: Site content
+    type: file
+    path: content/site.json
+    format: json
+    fields:
+      - name: about
+        label: About text
+        type: text
+        required: true
+      - name: instagram
+        label: Instagram username
+        type: string
+        required: true
+      - name: items
+        label: Entries
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.title}'
+        fields:
+          - name: kind
+            label: Section
+            type: select
+            default: Editorials
+            options:
+              values:
+                - value: Editorials
+                  label: Notes
+                - Work
+                - Zines
+          - name: id
+            label: URL slug
+            type: string
+            required: true
+            pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+            description: Lowercase words separated by hyphens; keep this unique.
+          - name: title
+            type: string
+            required: true
+          - name: topic
+            type: string
+          - name: summary
+            type: text
+          - name: body
+            type: text
+          - name: images
+            type: image
+            list: true
+            options:
+              media: images
+          - name: published
+            type: boolean
+            default: false
+          - name: date
+            type: date
+            required: true
+          - name: pdf
+            label: Zine PDF
+            type: file
+            description: Required for entries in the Zines section.
+            options:
+              media: pdfs
+              extensions: [pdf]

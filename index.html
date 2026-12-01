@@ -121,55 +121,14 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 }
 html:not(.aos-enabled) [data-aos] { opacity: 1 !important; transform: none !important; }
 </style></head>
-<body><div class="wrap mx-auto px-4 sm:px-6 lg:px-8"><header class="flex items-baseline justify-between"><a class="brand animate__animated animate__fadeIn" href="#Home" aria-label="hannahpark home">hannahpark</a></header><main id="main" class="min-h-[65vh]"><nav class="floating-nav" aria-label="Main navigation"></nav><div id="page-content" class="page"></div></main><footer class="flex flex-wrap items-baseline justify-between"><span>© Hannah Park · hnhprc</span><span id="owner"></span><a href="#Home">Back to home</a></footer></div>
-<!-- SITE CONTENT | 공개 글, 소개, Instagram 사용자 이름. 날짜는 YYYY-MM-DD. -->
-<script type="application/json" id="content">{
-  "about": "Hannah Park의 개인 아카이브. 도시에서 발견한 글자와 장면을 모아 글을 쓰고, 사진과 지면으로 다시 엮습니다.",
-  "instagram": "hnhprc",
-  "items": [
-    {
-      "kind": "Editorials",
-      "id": "crossing-lines",
-      "title": "Crossing lines.",
-      "topic": "City notes",
-      "summary": "A photo essay on the small rhythms of a pedestrian crossing.",
-      "body": "신호가 바뀌기 전, 횡단보도 위에는 흰 선과 그림자만 남는다. 한 사람이 발을 내딛자 잠깐 멈춰 있던 구도가 달라진다. 같은 자리에 조금 더 서 있으면 몇 장의 서로 다른 사진이 생길까?",
-      "images": [],
-      "published": true,
-      "date": "2026-12-01"
-    },
-    {
-      "kind": "Work",
-      "id": "letter-play",
-      "title": "Letter play",
-      "topic": "Typography",
-      "summary": "A study in curves, counters and a single dot.",
-      "body": "샘플 작업 · 글자 사이의 빈 공간을 좁히고, 분홍색 점 하나로 새로운 중심을 만든 타이포그래피 실험.",
-      "images": [],
-      "published": true,
-      "date": "2026-12-01"
-    },
-    {
-      "kind": "Zines",
-      "id": "crossings",
-      "title": "Crossings, in print",
-      "topic": "City notes",
-      "summary": "A four-page pocket edition.",
-      "body": "샘플 지면 · 브라우저에서 PDF를 열어볼 수 있어요.",
-      "images": [],
-      "published": true,
-      "date": "2026-12-01",
-      "pdf": "sample"
-    }
-  ]
-}</script>
+<body><div class="wrap mx-auto px-4 sm:px-6 lg:px-8"><header class="flex items-baseline justify-between"><a class="brand animate__animated animate__fadeIn" href="#Home" aria-label="hannahpark home">hannahpark</a></header><main id="main" class="min-h-[65vh]"><nav class="floating-nav" aria-label="Main navigation"></nav><div id="page-content" class="page"></div></main><footer class="flex flex-wrap items-baseline justify-between"><span>© Hannah Park · hnhprc</span><a href="https://app.pagescms.org/" target="_blank" rel="noopener">Edit site</a><a href="#Home">Back to home</a></footer></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), page=$('#page-content'), reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const $=s=>document.querySelector(s), page=$('#page-content'), main=$('#main'), reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if(!reducedMotion.matches&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
   let lastBurst=0;
   window.addEventListener('pointermove',event=>{
@@ -215,14 +174,12 @@ function initAmbientParticles(){
 function refreshAOS(){if(window.AOS)AOS.refreshHard()}
 function animateHero(){const hero=page.querySelector('.hero');if(hero&&window.Motion&&!reducedMotion.matches)window.Motion.animate(hero,{opacity:[0,1],y:[16,0]},{duration:.6,ease:'easeOut'})}
 function animatePageTitle(){const title=page.querySelector('.pageTitle');if(title&&window.gsap&&!reducedMotion.matches)window.gsap.fromTo(title,{opacity:0,y:12},{opacity:1,y:0,duration:.45,ease:'power2.out'})}
-let template;
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
 function shuffled(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
 const sectionLabel=kind=>kind==='Editorials'?'Notes':kind;
 const navigationOrder=shuffled(sections), navigationRows=shuffled(sections.map((_,i)=>i+1));
 const compactNavigationOrder=['Home','Work','Editorials','Zines','Visuals','About'];
-const local=['file:'].includes(location.protocol)||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-let site=JSON.parse($('#content').textContent), draft, db;
+let site;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const publicItems=()=>site.items.filter(i=>i.published);
 const imageSrc = src => src;
@@ -324,40 +281,33 @@ async function renderPdfPages(pdf,title){
   }
 }
 function detail(i){
-  const pdf=i.pdf==='sample'?$('#samplePdf').textContent:i.pdf;
+  const pdf=i.pdf;
   page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(imageSrc(src))+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
   if(i.kind==='Zines'&&pdf)renderPdfPages(pdf,i.title);
 }
-function route(){let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind)&&!(kind==='Studio'&&local))kind='Home';
+function route(){let [kind,id]=location.hash.slice(1).split('/');if(!sections.includes(kind))kind='Home';
 const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;nav.classList.toggle('floating-nav--scattered',isHome);nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});page.innerHTML='';
-if(kind==='Studio'){studio();return}
 const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
 if(item)detail(item);else if(kind==='Home')page.innerHTML=home();else if(kind==='About')page.innerHTML='<article><p class="kicker">About / hnhprc</p><h1 class="pageTitle">Hannah Park</h1><p class="body">'+esc(site.about)+'</p></article>';else if(kind==='Visuals'){let u=site.instagram.replace(/^@/,'');page.innerHTML='<h1 class="pageTitle">Visuals</h1>'+(/^[a-zA-Z0-9._]{1,30}$/.test(u)?'<a class="action" target="_blank" rel="noopener" href="https://www.instagram.com/'+u+'/">@'+u+'</a><iframe loading="lazy" title="Instagram profile and recent posts" src="https://www.instagram.com/'+u+'/embed/"></iframe>':'<p>Photo feed coming soon.</p>')}else listing(kind);refreshAOS();animateHero();animatePageTitle();if(window.lenis)window.lenis.scrollTo(0,{immediate:true});else scrollTo(0,0)}
-/* OWNER STUDIO | 로컬 편집 > 초안 저장 > 공개할 항목 선택 > HTML 내보내기 */
-const readFile=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)});
-let loading;
-function loadDraft(){if(!loading)loading=new Promise((resolve,reject)=>{const req=indexedDB.open('hnhprc-editor-'+location.pathname,1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onerror=()=>reject(req.error);req.onsuccess=()=>{db=req.result;const get=db.transaction('state').objectStore('state').get('draft');get.onsuccess=()=>{draft=get.result||structuredClone(site);resolve()};get.onerror=()=>reject(get.error)}});return loading}
-function save(next){return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(next,'draft');tx.oncomplete=()=>{draft=next;resolve()};tx.onabort=()=>reject(tx.error)})}
-function exportHTML(){const doc=template.cloneNode(true),state={...draft,items:draft.items.filter(i=>i.published)};doc.querySelector('#content').textContent=JSON.stringify(state,null,2).replace(/</g,'\\u003c');const url=URL.createObjectURL(new Blob(['<!doctype html>\n',doc.outerHTML],{type:'text/html'}));const a=document.createElement('a');a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-async function studio(id){
-try{await loadDraft()}catch{main.textContent='초안을 저장하려면 브라우저에서 로컬 저장소를 허용해 주세요.';return}
-if(location.hash!=='#Studio')return;
-const original=draft.items.find(i=>i.id===id),i=original||{kind:'Editorials',title:'',body:'',summary:'',topic:'',date:new Date().toISOString().slice(0,10),images:[],published:false};
-page.innerHTML='<h1 class="pageTitle">Owner studio</h1><p>초안은 이 브라우저에 저장돼. 공개할 항목을 체크하고 저장한 뒤 HTML을 내보내면 돼.</p><div class="panel"><label>편집할 작업<select id="pick"><option value="">새 작업</option></select></label></div><form class="panel" id="edit"><label>섹션<select id="kind"><option value="Editorials">Notes</option><option>Work</option><option>Zines</option></select></label><label>제목<input id="title" required></label><label>주제<input id="topic"></label><label>날짜<input id="date" type="date"></label><label>짧은 소개<textarea id="summary"></textarea></label><label>본문<textarea id="body"></textarea></label><label>사진 추가 (여러 장 선택 가능)<input id="photos" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><div id="existing"></div><label id="pdfLabel">Zine PDF<input id="pdf" type="file" accept="application/pdf"></label><label><span><input id="published" type="checkbox" style="width:auto"> 공개본에 포함</span></label><button>작업 저장</button></form><form class="panel" id="settings"><label>About 소개<textarea id="bio"></textarea></label><label>Instagram 사용자 이름<input id="handle" pattern="@?[A-Za-z0-9._]{1,30}"></label><button>프로필 저장</button></form><button id="export">저장한 공개본 내보내기</button><p id="status" role="status"></p>';
-for(const x of draft.items)$('#pick').add(new Option((x.published?'공개 · ':'초안 · ')+x.title,x.id));$('#pick').value=id||'';$('#pick').onchange=e=>studio(e.target.value);
-for(const k of ['kind','title','topic','date','summary','body'])document.getElementById(k).value=i[k]||'';
-$('#published').checked=i.published;$('#bio').value=draft.about;$('#handle').value=draft.instagram;
-const keep=i.images.map((src,n)=>{const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.style.width='auto';label.style.display='block';label.append(box,' 기존 사진 '+(n+1)+' 유지');$('#existing').append(label);return box});
-function pdfToggle(){$('#pdfLabel').hidden=$('#kind').value!=='Zines';$('#pdfLabel').style.display=$('#pdfLabel').hidden?'none':'grid'}$('#kind').onchange=pdfToggle;pdfToggle();
-$('#edit').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const next=structuredClone(draft),x={id:i.id||crypto.randomUUID()};for(const k of ['kind','title','topic','date','summary','body'])x[k]=document.getElementById(k).value.trim();
-x.images=[...i.images.filter((_,n)=>keep[n].checked),...await Promise.all(Array.from($('#photos').files).map(readFile))];x.published=$('#published').checked;
-if(x.kind==='Zines'){x.pdf=$('#pdf').files[0]?await readFile($('#pdf').files[0]):i.pdf;if(!x.pdf&&x.published)throw Error('공개할 Zine에는 PDF가 필요해.')}
-if(original)next.items[next.items.findIndex(y=>y.id===id)]=x;else next.items.unshift(x);await save(next);await studio(x.id);$('#status').textContent='작업을 저장했어.'}catch(err){$('#status').textContent='저장 실패 · '+err.message}finally{button.disabled=false}};
-$('#settings').onsubmit=async e=>{e.preventDefault();try{await save({...draft,about:$('#bio').value,instagram:$('#handle').value.replace(/^@/,'')});$('#status').textContent='프로필을 저장했어.'}catch(err){$('#status').textContent=err.message}};
-$('#export').onclick=exportHTML}
-window.addEventListener('DOMContentLoaded',()=>{template=document.documentElement.cloneNode(true);if(local)$('#owner').innerHTML='<a href="#Studio">Owner studio</a>';initAmbientParticles();route();window.addEventListener('hashchange',route)});
+async function loadSite(){
+  try{
+    const response=await fetch('./content/site.json');
+    if(!response.ok)throw new Error('Content request failed with status '+response.status);
+    const content=await response.json();
+    if(!content||typeof content!=='object'||!Array.isArray(content.items))throw new Error('Site content has an invalid format');
+    site=content;
+    initAmbientParticles();
+    route();
+    window.addEventListener('hashchange',route);
+  }catch(error){
+    console.error('Could not load site content:',error);
+    const message=document.createElement('p');
+    message.setAttribute('role','alert');
+    message.textContent='Site content could not be loaded. Please try again later.';
+    page.replaceChildren(message);
+  }
+}
+window.addEventListener('DOMContentLoaded',loadSite);
 </script>
-<!-- Sample PDF for the browser's native viewer. -->
 
-<script type="application/octet-stream" id="samplePdf">data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDEwIDAgUiAvTWVkaWFCb3ggWyAwIDAgMzAwIDM5MCBdIC9QYXJlbnQgOSAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgMTEgMCBSIC9NZWRpYUJveCBbIDAgMCAzMDAgMzkwIF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyAxMiAwIFIgL01lZGlhQm94IFsgMCAwIDMwMCAzOTAgXSAvUGFyZW50IDkgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0NvbnRlbnRzIDEzIDAgUiAvTWVkaWFCb3ggWyAwIDAgMzAwIDM5MCBdIC9QYXJlbnQgOSAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDkgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTIwMTExNTE1NCswMScwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTIwMTExNTE1NCswMScwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlICh1bnRpdGxlZCkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCA0IC9LaWRzIFsgMyAwIFIgNCAwIFIgNSAwIFIgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIyNgo+PgpzdHJlYW0KR2FzMkJfJFwlNSUjNDUhTVo5VjpGQTpBMHA4VE1eNDooV2FNSlA9cjxQIllxRGNcPEJNTSo3OmpUImNhNmp1XDFoWjdlVkhwby5hZ09LdT5ZVCMsRmovMTgpLCZnZzssOiVMayc4O1BTI05oNVsmMkIvMFc2by43JFI8YCtJLmhnYXFCNDJrM1YpM3A3T3A2R0ZQTSYsWEldK1JMb2gldGpPaCQyRyxdSiJJNkU5SV8uS0hfaSRnaFliKiljSU9wNz0lRT1vQCVodGZfPzomKyRGYXM8bEQpOyMmTjU9U3V+PmVuZHN0cmVhbQplbmRvYmoKMTEgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMjA2Cj4+CnN0cmVhbQpHYXMyQjlhVXFWJSMrRj1gRVZVWTNfZXVVXGVQbnEvZENZR01LSmNlK3NVdGZdcFclaTw5MC9FUC5XRmstbDFwV209RGY8XWQvXG9tbSc+XHBiYGduRS9RVT83KjtQZGBTaE1jTG9xQGczQ1Y2UVpoIXNOVl9WJGEpTCYvI2VkU2lIbTRoYXRQZW5KWShmJSQ3JDJycypFQmc2WUtnM0ZVYEIhTEoqSTFAKEloOV9SZ2xwQkZnR1IsbHFxbFYpYzxnSF1LNlJCNGhhJkN+PmVuZHN0cmVhbQplbmRvYmoKMTIgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMjIyCj4+CnN0cmVhbQpHYXMyQmNPUmY3JSM9OjZgVUJgZTBGRWJ1WCUpLWNLOEk1QDBxM1pKQiJSbTIxN1gxdUBuOj1ecEE4JEZMbF4hIUNPcW1AXipKZW5DSSI+KFwyPiVeRURvbkEmVTdGYkFMNGpPPGxfMVdjVSo1S0xnXkl1KUdTNV1ZXyZzbUI5KSNVJTNmWU5VSF9kbjRATWAlTTs4cjJQbjFcUVlqcE5lM09aWjg/IyYvVVRxOSxsaTNKSWJJK2YiQ1U+UzdwQTNmaiZTOU5UIWtNUSdsRi8yTDJIR2ROPmNQQXEmfj5lbmRzdHJlYW0KZW5kb2JqCjEzIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIyMAo+PgpzdHJlYW0KR2FzMkI1bWtJXyY0UT1SYEYhP3JCa0MmNT1Ya2dQPlI5SG42LyNNTTYrWl5cVlFrYE9hSC45MW8lbmJHOGskOTQ0KC4vSURAIjJNMitVQExeVmViNVxfdCJWIlIyOzRGY18/O0czQmtXMUhTUCIzLywoNT5tUkYiLCVwRitlK19HcVBvJnFnOlVgLy1pP1lfbltEUU1vQExPWE42W3FDWTZnL0Y+JE1RR1o7dHIucjBwNy9iZ1ZJTl1yKl5pWUVfa2AkJCNQcGFwdG4nVFJGUTNtX3VrYUk3Ij5+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE0CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMDkyIDAwMDAwIG4gCjAwMDAwMDAxOTkgMDAwMDAgbiAKMDAwMDAwMDM5MyAwMDAwMCBuIAowMDAwMDAwNTg3IDAwMDAwIG4gCjAwMDAwMDA3ODEgMDAwMDAgbiAKMDAwMDAwMDk3NSAwMDAwMCBuIAowMDAwMDAxMDQzIDAwMDAwIG4gCjAwMDAwMDEzMDQgMDAwMDAgbiAKMDAwMDAwMTM4MSAwMDAwMCBuIAowMDAwMDAxNjk4IDAwMDAwIG4gCjAwMDAwMDE5OTUgMDAwMDAgbiAKMDAwMDAwMjMwOCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw5OGM1NmIxMTQ1NmUwOGU2NGQzNzAwNzE0MDcyOWUyMT48OThjNTZiMTE0NTZlMDhlNjRkMzcwMDcxNDA3MjllMjE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDggMCBSCi9Sb290IDcgMCBSCi9TaXplIDE0Cj4+CnN0YXJ0eHJlZgoyNjE5CiUlRU9GCg==</script>
 </body></html>
