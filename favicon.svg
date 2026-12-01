@@ -1,3 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="cursive" font-size="44" font-weight="700" fill="#001aff">H</text>
+  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-family="'Snell Roundhand', 'Apple Chancery', 'Segoe Script', 'Brush Script MT', cursive" font-size="44" font-weight="700" fill="#001aff" stroke="#001aff" stroke-width=".65" paint-order="stroke">H</text>
 </svg>
