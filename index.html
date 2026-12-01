@@ -81,7 +81,7 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
 .book-controls button { text-decoration: underline; text-underline-offset: .25em; }
 .cursor-sparkle { position: fixed; z-index: 9999; pointer-events: none; color: var(--cursor); line-height: 1; animation: cursor-sparkle-out .6s ease-out forwards; }
 .ambient-particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.ambient-particle { position: absolute; top: var(--particle-y); left: var(--particle-x); width: var(--particle-size); aspect-ratio: 1; border-radius: 50%; background: var(--particle-color); opacity: 0; animation: ambient-particle-float var(--particle-duration) var(--particle-delay) ease-in-out infinite; }
+.ambient-particle { position: absolute; top: var(--particle-y); left: var(--particle-x); width: var(--particle-size); aspect-ratio: 1; background: var(--particle-color); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%); opacity: 0; animation: ambient-particle-float var(--particle-duration) var(--particle-delay) ease-in-out infinite; }
 @keyframes ambient-particle-float {
   0%, 100% { opacity: 0; transform: translate3d(0,0,0); }
   15%, 85% { opacity: .55; }
@@ -146,7 +146,7 @@ function initAmbientParticles(){
     particle.className='ambient-particle';
     particle.style.setProperty('--particle-x',Math.random()*100+'%');
     particle.style.setProperty('--particle-y',Math.random()*100+'%');
-    particle.style.setProperty('--particle-size',2+Math.random()*3+'px');
+    particle.style.setProperty('--particle-size',5+Math.random()*5+'px');
     particle.style.setProperty('--particle-duration',9+Math.random()*10+'s');
     particle.style.setProperty('--particle-delay',-Math.random()*19+'s');
     particle.style.setProperty('--particle-drift',(Math.random()*48-24)+'px');
