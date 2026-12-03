@@ -2,27 +2,36 @@
   "about": {
     "eyebrow": "About / hnhprc",
     "title": "Hannah Park",
-    "intro": "",
     "sections": [
       {
         "id": "contacts",
-        "title": "Contacts",
-        "content": ""
+        "title": "Contacts"
       },
       {
         "id": "socials",
-        "title": "Socials",
-        "content": ""
+        "title": "Socials"
       },
       {
         "id": "bio",
-        "title": "Bio",
-        "content": ""
+        "title": "Bio"
       }
     ]
   },
   "instagram": "hnhprc",
-  "visualsGallery": [],
+  "visualsGallery": [
+    {
+      "image": "/hannahpark/uploads/images/img-0802.jpg"
+    },
+    {
+      "image": "/hannahpark/uploads/images/img-7058.jpg"
+    },
+    {
+      "image": "/hannahpark/uploads/images/img-0668.jpg"
+    },
+    {
+      "image": "/hannahpark/uploads/images/img-0766.jpg"
+    }
+  ],
   "items": [
     {
       "kind": "Editorials",
