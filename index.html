@@ -80,7 +80,7 @@ h1, h3, p { margin: 0; }
 .visuals-instagram .action { display: inline-block; }
 .visuals-instagram iframe { width: 100%; max-width: 560px; }
 .visuals-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap); min-width: 0; }
-.visuals-gallery img { display: block; width: auto; height: auto; max-width: 100%; position: relative; top: var(--photo-offset-y); left: var(--photo-offset-x); }
+.visuals-gallery img { display: block; flex: 0 1 auto; width: var(--photo-width); height: auto; max-width: 62%; position: relative; top: var(--photo-offset-y); left: var(--photo-offset-x); transform: rotate(var(--photo-rotation)); }
 article { width: min(100%, 48rem); margin: 2rem auto; }
 article > * + * { margin-top: 1.25rem; }
 article img { display: block; max-width: 100%; }
@@ -201,8 +201,8 @@ function visualsGalleryMarkup(photos){
     if(!photo)return '';
     const src=typeof photo==='string'?photo:photo.image;
     if(!src)return '';
-    const offsetX=Math.round(Math.random()*28-14),offsetY=Math.round(Math.random()*36);
-    return '<img src="'+esc(src)+'" alt="'+esc(typeof photo==='string'?'':photo.alt)+'" loading="lazy" decoding="async" style="--photo-offset-x:'+offsetX+'px;--photo-offset-y:'+offsetY+'px">';
+    const width=Math.round(30+Math.random()*28),offsetX=Math.round(Math.random()*40-20),offsetY=Math.round(Math.random()*48-24),rotation=(Math.random()*8-4).toFixed(1);
+    return '<img src="'+esc(src)+'" alt="'+esc(typeof photo==='string'?'':photo.alt)+'" loading="lazy" decoding="async" style="--photo-width:'+width+'%;--photo-offset-x:'+offsetX+'px;--photo-offset-y:'+offsetY+'px;--photo-rotation:'+rotation+'deg">';
   }).join('')+'</div>';
 }
 const compactNavigationOrder=['Home','Work','Editorials','Zines','Visuals','About'];
