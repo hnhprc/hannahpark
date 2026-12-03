@@ -189,9 +189,17 @@ const sectionLabel=kind=>kind==='Editorials'?'Notes':kind==='Work'?'Works':kind;
 const navigationOrder=shuffled(sections), navigationRows=shuffled(sections.map((_,i)=>i+1));
 function aboutSectionsMarkup(sections){
   if(!Array.isArray(sections)||!sections.length)return '';
-  const items=shuffled(sections),wideRows=Math.ceil(items.length/6),narrowRows=Math.ceil(items.length/3);
-  const positions=(columns,rows)=>shuffled(Array.from({length:columns*rows},(_,index)=>({column:index%columns+1,row:Math.floor(index/columns)+1})));
-  const widePositions=positions(6,wideRows),narrowPositions=positions(3,narrowRows);
+  const items=shuffled(sections),wideRows=Math.max(3,Math.ceil(items.length/6)),narrowRows=Math.max(3,Math.ceil(items.length/3));
+  const positions=(columns,rows,count)=>{
+    const available=Array.from({length:columns*rows},(_,index)=>({column:index%columns+1,row:Math.floor(index/columns)+1}));
+    const spread=shuffled(Array.from({length:rows},(_,index)=>index+1)).slice(0,Math.min(count,rows)).map(row=>{
+      const position=shuffled(available.filter(candidate=>candidate.row===row))[0];
+      available.splice(available.indexOf(position),1);
+      return position;
+    });
+    return shuffled([...spread,...shuffled(available).slice(0,count-spread.length)]);
+  };
+  const widePositions=positions(6,wideRows,items.length),narrowPositions=positions(3,narrowRows,items.length);
   return '<div class="about-sections" style="--about-rows-wide:'+wideRows+';--about-rows-narrow:'+narrowRows+'">'+items.map((section,index)=>{
     const id='about-'+esc(section.id||index),widePosition=widePositions[index],narrowPosition=narrowPositions[index];
     const links=Array.isArray(section.links)?section.links.map(link=>{
