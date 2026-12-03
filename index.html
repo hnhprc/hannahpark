@@ -75,6 +75,7 @@ h1, h3, p { margin: 0; }
 .about-sections { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(var(--about-rows-wide),minmax(4rem,1fr)); min-height: clamp(15rem,30vh,20rem); align-items: center; }
 .about-section { grid-column: var(--about-column-wide); grid-row: var(--about-row-wide); justify-self: center; }
 .about-section h2 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; }
+.about-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; padding: 0; list-style: none; }
 .visuals-layout { display: grid; grid-template-columns: minmax(0,560px) minmax(0,1fr); align-items: start; column-gap: clamp(2rem,4vw,4rem); row-gap: var(--gap); }
 .visuals-instagram { min-width: 0; }
 .visuals-instagram .action { display: inline-block; }
@@ -192,7 +193,15 @@ function aboutSectionsMarkup(sections){
   const items=shuffled(sections),wideRows=Math.ceil(items.length/6),narrowRows=Math.ceil(items.length/3);
   return '<div class="about-sections" style="--about-rows-wide:'+wideRows+';--about-rows-narrow:'+narrowRows+'">'+items.map((section,index)=>{
     const id='about-'+esc(section.id||index),wideColumn=index%6+1,narrowColumn=index%3+1,wideRow=Math.floor(index/6)+1,narrowRow=Math.floor(index/3)+1;
-    return '<section class="about-section" aria-labelledby="'+id+'" style="--about-column-wide:'+wideColumn+';--about-column-narrow:'+narrowColumn+';--about-row-wide:'+wideRow+';--about-row-narrow:'+narrowRow+'"><h2 id="'+id+'">'+esc(section.title)+'</h2>'+(section.content?'<p class="body">'+esc(section.content)+'</p>':'')+'</section>';
+    const links=Array.isArray(section.links)?section.links.map(link=>{
+      if(!link||typeof link.label!=='string'||typeof link.url!=='string')return '';
+      let url;
+      try{url=new URL(link.url)}catch(error){console.warn('Skipping invalid About link:',link.url);return ''}
+      if(!['http:','https:','mailto:','tel:'].includes(url.protocol)){console.warn('Skipping About link with an unsupported URL scheme:',link.url);return ''}
+      const opensNewTab=url.protocol==='http:'||url.protocol==='https:';
+      return '<li><a class="action" href="'+esc(url.href)+'"'+(opensNewTab?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(link.label)+'</a></li>';
+    }).join(''):'';
+    return '<section class="about-section" aria-labelledby="'+id+'" style="--about-column-wide:'+wideColumn+';--about-column-narrow:'+narrowColumn+';--about-row-wide:'+wideRow+';--about-row-narrow:'+narrowRow+'"><h2 id="'+id+'">'+esc(section.title)+'</h2>'+(section.content?'<p class="body">'+esc(section.content)+'</p>':'')+(links?'<ul class="about-links">'+links+'</ul>':'')+'</section>';
   }).join('')+'</div>';
 }
 function visualsGalleryMarkup(photos){

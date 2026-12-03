@@ -54,6 +54,22 @@ content:
               - name: content
                 label: Text
                 type: text
+              - name: links
+                label: Links
+                type: object
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: '{fields.label}'
+                fields:
+                  - name: label
+                    label: Link text
+                    type: string
+                    required: true
+                  - name: url
+                    label: URL
+                    type: string
+                    required: true
       - name: instagram
         label: Instagram username
         type: string
