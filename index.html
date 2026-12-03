@@ -53,7 +53,7 @@ nav a { font-size: .9rem; padding: .25rem 0; }
 .floating-nav a[aria-current="page"] { color: var(--paper); }
 .floating-nav a[aria-current="page"]::before { transform: scaleY(1); }
 .floating-nav a[aria-current="page"]::after { transform: scaleX(0); }
-.floating-nav--scattered a { grid-column: var(--nav-column-wide); grid-row: var(--nav-row); justify-self: center; white-space: nowrap; }
+.floating-nav--scattered a { grid-column: var(--nav-column-wide); grid-row: var(--nav-row-wide); justify-self: center; white-space: nowrap; }
 .kicker, .meta { font-size: var(--small); color: var(--muted); }
 footer { font-size: .84rem; color: var(--muted); }
 h1, h3, p { margin: 0; }
@@ -113,7 +113,7 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
   .floating-nav:not(.floating-nav--scattered) { flex-wrap: nowrap; justify-content: space-between; gap: clamp(.25rem,1.5vw,.65rem); }
   .floating-nav:not(.floating-nav--scattered) a { font-size: clamp(.72rem,3.3vw,.86rem); padding: .25rem 0; white-space: nowrap; }
   .floating-nav--scattered { grid-template-columns: repeat(3,minmax(0,1fr)); min-height: clamp(20rem,50vh,28rem); }
-  .floating-nav--scattered a { grid-column: var(--nav-column-narrow); }
+  .floating-nav--scattered a { grid-column: var(--nav-column-narrow); grid-row: var(--nav-row-narrow); }
   .about-sections { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(var(--about-rows-narrow),minmax(4rem,1fr)); min-height: clamp(15rem,30vh,18rem); }
   .about-section { grid-column: var(--about-column-narrow); grid-row: var(--about-row-narrow); }
   .visuals-layout { grid-template-columns: minmax(0,1fr); }
@@ -188,7 +188,11 @@ function animateRoute(nav){
 const sections=['Home','Editorials','Zines','Visuals','About','Work'];
 function shuffled(items){const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
 const sectionLabel=kind=>kind==='Editorials'?'Notes':kind==='Work'?'Works':kind;
-const navigationOrder=shuffled(sections), navigationRows=shuffled(sections.map((_,i)=>i+1));
+const navigationOrder=shuffled(sections);
+function randomGridPositions(columns,rows,count){
+  const cells=Array.from({length:columns*rows},(_,index)=>({column:index%columns+1,row:Math.floor(index/columns)+1}));
+  return shuffled(cells).slice(0,count);
+}
 function aboutSectionsMarkup(sections){
   if(!Array.isArray(sections)||!sections.length)return '';
   const items=shuffled(sections),wideRows=Math.max(3,Math.ceil(items.length/6)),narrowRows=Math.max(3,Math.ceil(items.length/3));
@@ -332,8 +336,9 @@ function route(){
   let [kind,id]=location.hash.slice(1).split('/');
   if(!sections.includes(kind))kind='Home';
   const nav=$('.floating-nav'),isHome=kind==='Home',order=isHome?navigationOrder:compactNavigationOrder;
+  const widePositions=isHome?randomGridPositions(6,6,order.length):[],narrowPositions=isHome?randomGridPositions(3,6,order.length):[];
   nav.classList.toggle('floating-nav--scattered',isHome);
-  nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+(index+1)+';--nav-column-narrow:'+(index%3+1)+';--nav-row:'+navigationRows[index]+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');
+  nav.innerHTML=order.map((k,index)=>'<a href="#'+k+'"'+(isHome?' style="--nav-column-wide:'+widePositions[index].column+';--nav-row-wide:'+widePositions[index].row+';--nav-column-narrow:'+narrowPositions[index].column+';--nav-row-narrow:'+narrowPositions[index].row+'"':'')+'><span>'+sectionLabel(k)+'</span></a>').join('');
   nav.querySelectorAll('a').forEach(link=>{if(link.hash==='#'+kind)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
   page.innerHTML='';
   const item=publicItems().find(i=>i.kind===kind&&encodeURIComponent(i.id)===id);
