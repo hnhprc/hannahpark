@@ -345,7 +345,7 @@ function route(){
   if(item)detail(item);
   else if(kind==='About'){
     const about=site.about&&typeof site.about==='object'?site.about:{title:typeof site.about==='string'?site.about:'Hannah Park'};
-    page.innerHTML='<article><p class="kicker">'+esc(about.eyebrow||'About / hnhprc')+'</p><h1 class="pageTitle">'+esc(about.title||'Hannah Park')+'</h1>'+(about.intro?'<p class="body">'+esc(about.intro)+'</p>':'')+aboutSectionsMarkup(about.sections)+'</article>';
+    page.innerHTML='<article><p class="kicker">'+esc(about.eyebrow||'About')+'</p><h1 class="pageTitle">'+esc(about.title||'Hannah Park')+'</h1>'+(about.intro?'<p class="body">'+esc(about.intro)+'</p>':'')+aboutSectionsMarkup(about.sections)+'</article>';
   }
   else if(kind==='Visuals'){
     let u=site.instagram.replace(/^@/,'');
