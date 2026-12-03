@@ -75,7 +75,7 @@ h1, h3, p { margin: 0; }
 .about-sections { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(var(--about-rows-wide),minmax(4rem,1fr)); min-height: clamp(15rem,30vh,20rem); align-items: center; }
 .about-section { grid-column: var(--about-column-wide); grid-row: var(--about-row-wide); justify-self: center; }
 .about-section h2 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; }
-.visuals-layout { display: grid; grid-template-columns: minmax(0,560px) minmax(0,1fr); align-items: start; gap: var(--gap); }
+.visuals-layout { display: grid; grid-template-columns: minmax(0,560px) minmax(0,1fr); align-items: start; column-gap: clamp(2rem,4vw,4rem); row-gap: var(--gap); }
 .visuals-instagram { min-width: 0; }
 .visuals-instagram .action { display: inline-block; }
 .visuals-instagram iframe { width: 100%; max-width: 560px; }
