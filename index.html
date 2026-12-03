@@ -18,7 +18,7 @@
   --cursor: #001aff;
   --font: Helvetica, "Helvetica Neue", Arial, sans-serif;
   --base: 16px;
-  --heading: clamp(2.4rem, 4.2vw, 4.8rem);
+  --heading: clamp(2.1rem, 3.8vw, 4.4rem);
   --body: 1.06rem;
   --small: 0.84rem;
   --margin: clamp(1.25rem, 4vw, 4.5rem);
@@ -66,7 +66,8 @@ h1, h3, p { margin: 0; }
 .pageTitle { margin: 3rem 0 1.5rem; font-size: var(--heading); font-weight: 500; line-height: 1.02; letter-spacing: -.065em; }
 .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .meta { margin: .7rem 0 .1rem; }
-.card h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.045em; transition: color .25s ease; }
+.card h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.045em; transition: color .25s ease; }
+.upload-title { font-weight: 700; }
 .card:hover h3, .card:focus-visible h3 { color: var(--cursor); }
 .filters { margin: 1rem 0; }
 .about-sections { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(var(--about-rows-wide),minmax(4rem,1fr)); min-height: clamp(15rem,30vh,20rem); align-items: center; }
@@ -116,7 +117,7 @@ iframe.pdf-preview { width: 100%; max-width: none; height: min(72vh, 720px); }
   .about-section { grid-column: var(--about-column-narrow); grid-row: var(--about-row-narrow); }
   .visuals-layout { grid-template-columns: minmax(0,1fr); }
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .card h3 { font-size: 1.22rem; }
+  .card h3 { font-size: 1.12rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-nav a, .floating-nav a::before, .floating-nav a::after { transition: none; }
@@ -313,7 +314,7 @@ async function renderPdfPages(pdf,title){
 }
 function detail(i){
   const pdf=i.pdf;
-  page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(src)+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
+  page.innerHTML='<article><a class="action" href="#'+i.kind+'">Back to '+sectionLabel(i.kind)+'</a><h1 class="pageTitle upload-title">'+esc(i.title)+'</h1><p class="kicker">'+esc(i.topic)+' · '+esc(i.date)+'</p><p>'+esc(i.summary)+'</p>'+(!i.images?.length&&i.kind!=='Zines'?art(i):'')+(i.images||[]).map((src,n)=>'<img src="'+esc(src)+'" alt="'+esc(i.title)+' · '+(n+1)+'">').join('')+'<div class="body">'+esc(i.body)+'</div>'+(i.kind==='Zines'&&pdf?'<div class="flipbook-shell" role="region" aria-label="Interactive zine preview"><p id="book-status" class="kicker" role="status">Loading interactive preview…</p><div id="book-view"></div><div class="book-controls"><button id="book-previous" type="button" disabled>Previous</button><span id="book-page-count" aria-live="polite"></span><button id="book-next" type="button" disabled>Next</button></div></div><a class="action" download="zine.pdf" href="'+esc(pdf)+'">Download PDF</a>':'')+'</article>';
   if(i.kind==='Zines'&&pdf)renderPdfPages(pdf,i.title);
 }
 function route(){
