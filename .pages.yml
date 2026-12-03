@@ -20,13 +20,62 @@ content:
     format: json
     fields:
       - name: about
-        label: About text
-        type: text
-        required: true
+        label: About page
+        type: object
+        fields:
+          - name: eyebrow
+            label: Small heading
+            type: string
+          - name: title
+            label: Page title
+            type: string
+            required: true
+          - name: intro
+            label: Introduction
+            type: text
+          - name: sections
+            label: Sections
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{fields.title}'
+            fields:
+              - name: id
+                label: Section ID
+                type: string
+                required: true
+                pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+                description: Unique lowercase words separated by hyphens.
+              - name: title
+                label: Heading
+                type: string
+                required: true
+              - name: content
+                label: Text
+                type: text
       - name: instagram
         label: Instagram username
         type: string
         required: true
+      - name: visualsGallery
+        label: Visuals gallery
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.image}'
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            required: true
+            options:
+              media: images
+          - name: alt
+            label: Alt text
+            type: string
+            description: Briefly describe the photo for screen-reader users.
       - name: items
         label: Entries
         type: object

@@ -1,6 +1,28 @@
 {
-  "about": "Hannah Park",
+  "about": {
+    "eyebrow": "About / hnhprc",
+    "title": "Hannah Park",
+    "intro": "",
+    "sections": [
+      {
+        "id": "contacts",
+        "title": "Contacts",
+        "content": ""
+      },
+      {
+        "id": "socials",
+        "title": "Socials",
+        "content": ""
+      },
+      {
+        "id": "bio",
+        "title": "Bio",
+        "content": ""
+      }
+    ]
+  },
   "instagram": "hnhprc",
+  "visualsGallery": [],
   "items": [
     {
       "kind": "Editorials",
